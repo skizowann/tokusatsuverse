@@ -6,7 +6,6 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Redirect;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
 class ProfileController extends Controller
@@ -53,12 +52,24 @@ class ProfileController extends Controller
 
         if ($request->hasFile('avatar')) {
             $directory = public_path('uploads/avatars');
-            if (!is_dir($directory)) {
-                mkdir($directory, 0755, true);
+
+            if (!is_dir($directory) && !mkdir($directory, 0755, true) && !is_dir($directory)) {
+                throw new \RuntimeException('Folder upload avatar tidak dapat dibuat.');
             }
 
-            $filename = $request->file('avatar')->store('uploads/avatars', 'public_uploads');
-            $user->avatar = basename($filename);
+            $file = $request->file('avatar');
+            $filename = $file->hashName();
+            $file->move($directory, $filename);
+
+            $oldAvatar = $user->avatar;
+            $user->avatar = $filename;
+
+            if ($oldAvatar && $oldAvatar !== $filename) {
+                $oldPath = $directory . DIRECTORY_SEPARATOR . basename($oldAvatar);
+                if (is_file($oldPath)) {
+                    @unlink($oldPath);
+                }
+            }
         }
 
         $user->save();
