@@ -1,12 +1,12 @@
 <?php
 
-namespace Database\\Seeders;
+namespace Database\Seeders;
 
-use App\\Models\\Franchise;
-use App\\Models\\Genre;
-use App\\Models\\Series;
-use Illuminate\\Database\\Seeder;
-use Illuminate\\Support\\Str;
+use App\Models\Franchise;
+use App\Models\Genre;
+use App\Models\Series;
+use Illuminate\Database\Seeder;
+use Illuminate\Support\Str;
 
 class DatabaseSeeder extends Seeder
 {
