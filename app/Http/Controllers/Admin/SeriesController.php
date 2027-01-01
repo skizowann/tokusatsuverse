@@ -9,7 +9,6 @@ use App\Models\Genre;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
-use Illuminate\Validation\Rule;
 
 class SeriesController extends Controller
 {
@@ -53,7 +52,7 @@ class SeriesController extends Controller
 
         $series->genres()->sync($validated['genres'] ?? []);
 
-        return redirect()->route('admin.series.index')->with('success', 'Series baru berhasil disimpan!');
+        return redirect()->route('series.index')->with('success', 'Series baru berhasil disimpan!');
     }
 
     public function edit(Series $series)
@@ -97,7 +96,7 @@ class SeriesController extends Controller
 
         $series->genres()->sync($validated['genres'] ?? []);
 
-        return redirect()->route('admin.series.index')->with('success', 'Series berhasil diperbarui!');
+        return redirect()->route('series.index')->with('success', 'Series berhasil diperbarui!');
     }
 
     public function destroy(Series $series)
@@ -108,7 +107,7 @@ class SeriesController extends Controller
 
         $series->delete();
 
-        return redirect()->route('admin.series.index')->with('success', 'Series berhasil dihapus!');
+        return redirect()->route('series.index')->with('success', 'Series berhasil dihapus!');
     }
 
     private function makeUniqueSlug(string $title, ?int $ignoreId = null): string
