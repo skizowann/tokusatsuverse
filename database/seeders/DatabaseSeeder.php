@@ -15,6 +15,18 @@ class DatabaseSeeder extends Seeder
      *
      * These are illustrative demo records, not a recovery of the old database.
      */
+    private function copyPosterToPublicStorage(string $filename): string
+    {
+        $source = public_path('images/posters/' . $filename);
+        $destination = 'posters/' . $filename;
+
+        if (is_file($source)) {
+            Storage::disk('public')->put($destination, file_get_contents($source));
+        }
+
+        return $destination;
+    }
+
     public function run(): void
     {
         $franchises = [
@@ -52,7 +64,7 @@ class DatabaseSeeder extends Seeder
             [
                 'title' => 'Kamen Rider Geats',
                 'franchise' => 'Kamen Rider',
-                'poster' => 'images/posters/geats.jpg',
+                'poster_file' => 'geats.jpg',
                 'release_year' => 2022,
                 'synopsis' => 'A masked-hero competition where Riders fight for the future they wish to create.',
                 'genres' => ['Action', 'Adventure', 'Science Fiction', 'Superhero'],
@@ -60,7 +72,7 @@ class DatabaseSeeder extends Seeder
             [
                 'title' => 'Kamen Rider Revice',
                 'franchise' => 'Kamen Rider',
-                'poster' => 'images/posters/revice.jpg',
+                'poster_file' => 'revice.jpg',
                 'release_year' => 2021,
                 'synopsis' => 'A young man teams up with his inner demon to protect his family and the people around him.',
                 'genres' => ['Action', 'Drama', 'Superhero'],
@@ -68,7 +80,7 @@ class DatabaseSeeder extends Seeder
             [
                 'title' => 'Kamen Rider Saber',
                 'franchise' => 'Kamen Rider',
-                'poster' => 'images/posters/saber.png',
+                'poster_file' => 'saber.png',
                 'release_year' => 2020,
                 'synopsis' => 'A swordsman becomes a Kamen Rider and fights to protect the world of stories.',
                 'genres' => ['Action', 'Adventure', 'Fantasy', 'Superhero'],
@@ -76,7 +88,7 @@ class DatabaseSeeder extends Seeder
             [
                 'title' => 'Kamen Rider Zi-O',
                 'franchise' => 'Kamen Rider',
-                'poster' => 'images/posters/zio.png',
+                'poster_file' => 'zio.png',
                 'release_year' => 2018,
                 'synopsis' => 'A young man encounters the powers of past Riders while facing a future shaped by time.',
                 'genres' => ['Action', 'Adventure', 'Science Fiction', 'Superhero'],
@@ -84,7 +96,7 @@ class DatabaseSeeder extends Seeder
             [
                 'title' => 'Ultraman Blazar',
                 'franchise' => 'Ultraman',
-                'poster' => 'images/posters/blazar.png',
+                'poster_file' => 'blazar.png',
                 'release_year' => 2023,
                 'synopsis' => 'A new Ultra hero joins a defense team to confront giant creatures threatening Earth.',
                 'genres' => ['Action', 'Science Fiction', 'Kaiju', 'Superhero'],
@@ -92,7 +104,7 @@ class DatabaseSeeder extends Seeder
             [
                 'title' => 'Ultraman Arc',
                 'franchise' => 'Ultraman',
-                'poster' => 'images/posters/arc.jpg',
+                'poster_file' => 'arc.jpg',
                 'release_year' => 2024,
                 'synopsis' => 'A young investigator gains the power to become Ultraman Arc and protect the planet.',
                 'genres' => ['Action', 'Adventure', 'Science Fiction', 'Kaiju'],
@@ -100,7 +112,7 @@ class DatabaseSeeder extends Seeder
             [
                 'title' => 'Ultraman Omega',
                 'franchise' => 'Ultraman',
-                'poster' => 'images/posters/omega.jpg',
+                'poster_file' => 'omega.jpg',
                 'release_year' => 2025,
                 'synopsis' => 'A sample catalog entry for the Ultraman Omega series.',
                 'genres' => ['Action', 'Science Fiction', 'Kaiju', 'Superhero'],
@@ -108,7 +120,7 @@ class DatabaseSeeder extends Seeder
             [
                 'title' => 'Space Sheriff Gavan',
                 'franchise' => 'Metal Hero',
-                'poster' => 'images/posters/gavan.jpg',
+                'poster_file' => 'gavan.jpg',
                 'release_year' => 1982,
                 'synopsis' => 'A space sheriff protects Earth from threats emerging across the galaxy.',
                 'genres' => ['Action', 'Adventure', 'Science Fiction', 'Superhero'],
@@ -123,7 +135,7 @@ class DatabaseSeeder extends Seeder
                 [
                     'title' => $item['title'],
                     'franchise_id' => $franchise->id,
-                    'poster' => $item['poster'],
+                    'poster' => $this->copyPosterToPublicStorage($item['poster_file']),
                     'release_year' => $item['release_year'],
                     'synopsis' => $item['synopsis'],
                 ]
