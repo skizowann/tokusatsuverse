@@ -30,7 +30,7 @@
                 @forelse($series as $item)
                     <tr class="hover:bg-zinc-900/50 transition">
                         <td class="p-4 text-center">
-                            <img src="{{ asset('storage/' . $item->poster) }}" class="w-12 h-16 object-cover rounded border border-zinc-700 shadow-md mx-auto" alt="Poster">
+                            <img src="{{ $item->poster_url }}" class="w-12 h-16 object-cover rounded border border-zinc-700 shadow-md mx-auto" alt="Poster">
                         </td>
                         <td class="p-4 font-semibold text-white">{{ $item->title }}</td>
                         <td class="p-4"><span class="text-zinc-400 bg-zinc-950 px-2.5 py-1 rounded text-xs border border-zinc-800">{{ $item->franchise->name ?? '-' }}</span></td>
