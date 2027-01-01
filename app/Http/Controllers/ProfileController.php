@@ -10,58 +10,66 @@ use Illuminate\View\View;
 
 class ProfileController extends Controller
 {
-    // Menampilkan halaman profil dan menghitung rank
     public function index(): View
     {
         $user = Auth::user();
         $watched = $user->watched_count ?? 0;
-        
+
         $rank = 'Novice Rider';
         $progressPercent = 0;
-        
+
         if ($watched >= 20) {
             $rank = 'Ohma Zi-O';
             $progressPercent = 100;
         } elseif ($watched >= 10) {
             $rank = 'Heisei Legend';
-            $progressPercent = min(100, intval(($watched / 20) * 100));
+            $progressPercent = min(100, (int) (($watched / 20) * 100));
         } elseif ($watched >= 5) {
             $rank = 'S.H.Figuarts Collector';
-            $progressPercent = min(100, intval(($watched / 10) * 100));
+            $progressPercent = min(100, (int) (($watched / 10) * 100));
         } elseif ($watched >= 1) {
             $rank = 'Active Henshin Fighter';
-            $progressPercent = min(100, intval(($watched / 5) * 100));
+            $progressPercent = min(100, (int) (($watched / 5) * 100));
         }
 
         return view('profile.index', compact('user', 'rank', 'progressPercent'));
     }
 
-    // Memproses update data profil
     public function update(Request $request): RedirectResponse
     {
-        $user = Auth::user();
+        $user = $request->user();
 
-        $request->validate([
-            'name' => 'required|string|max:255',
-            'bio' => 'nullable|string|max:500',
-            'favorite_genres' => 'nullable|string|max:255', // Input dari form
-            'avatar' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'bio' => ['nullable', 'string', 'max:500'],
+            'favorite_genres' => ['nullable', 'string', 'max:255'],
+            'avatar' => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif,webp', 'max:2048'],
         ]);
 
-        $user->name = $request->name;
-        $user->bio = $request->bio;
-        // PENTING: Menyimpan input 'favorite_genres' ke kolom 'favorite_rider' di database
-        $user->favorite_rider = $request->favorite_genres;
+        $user->name = $validated['name'];
+        $user->bio = $validated['bio'] ?? null;
+        $user->favorite_rider = $validated['favorite_genres'] ?? null;
 
         if ($request->hasFile('avatar')) {
-            // Hapus avatar lama jika ada
-            if ($user->avatar && file_exists(public_path('uploads/avatars/' . $user->avatar))) {
-                unlink(public_path('uploads/avatars/' . $user->avatar));
+            $directory = public_path('uploads/avatars');
+
+            if (!is_dir($directory) && !mkdir($directory, 0755, true) && !is_dir($directory)) {
+                throw new \RuntimeException('Folder upload avatar tidak dapat dibuat.');
             }
+
             $file = $request->file('avatar');
-            $filename = time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
-            $file->move(public_path('uploads/avatars'), $filename);
+            $filename = $file->hashName();
+            $file->move($directory, $filename);
+
+            $oldAvatar = $user->avatar;
             $user->avatar = $filename;
+
+            if ($oldAvatar && $oldAvatar !== $filename) {
+                $oldPath = $directory . DIRECTORY_SEPARATOR . basename($oldAvatar);
+                if (is_file($oldPath)) {
+                    @unlink($oldPath);
+                }
+            }
         }
 
         $user->save();
@@ -69,13 +77,11 @@ class ProfileController extends Controller
         return redirect()->route('profile.index')->with('success', 'Rider Card berhasil di-update!');
     }
 
-    // Menampilkan halaman edit (opsional jika menggunakan modal di index)
     public function edit(Request $request): View
     {
         return view('profile.edit', ['user' => $request->user()]);
     }
 
-    // Menghapus akun user
     public function destroy(Request $request): RedirectResponse
     {
         $request->validateWithBag('userDeletion', [
@@ -83,6 +89,7 @@ class ProfileController extends Controller
         ]);
 
         $user = $request->user();
+
         Auth::logout();
         $user->delete();
         $request->session()->invalidate();

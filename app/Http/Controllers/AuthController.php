@@ -2,30 +2,30 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
 use App\Models\User;
-use Illuminate\Support\Facades\Hash;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 
 class AuthController extends Controller
 {
-    // Tampilkan Form Login
     public function showLogin()
     {
         return view('auth.login');
     }
 
-    // Proses Login
     public function login(Request $request)
     {
         $credentials = $request->validate([
-            'email' => 'required|email',
-            'password' => 'required',
+            'email' => ['required', 'email'],
+            'password' => ['required', 'string'],
         ]);
 
         if (Auth::attempt($credentials)) {
             $request->session()->regenerate();
-            return redirect()->intended('/')->with('success', 'Selamat datang kembali, Rider!');
+
+            return redirect()->intended(route('home'))
+                ->with('success', 'Selamat datang kembali, Rider!');
         }
 
         return back()->withErrors([
@@ -33,45 +33,41 @@ class AuthController extends Controller
         ])->onlyInput('email');
     }
 
-    // Tampilkan Form Register
     public function showRegister()
     {
         return view('auth.register');
     }
 
-    // Proses Register
     public function register(Request $request)
     {
-        $request->validate([
-            'name' => 'required|string|max:255',
-            'email' => 'required|string|email|max:255|unique:users',
-            'password' => 'required|string|min:6|confirmed',
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
+            'password' => ['required', 'string', 'min:8', 'confirmed'],
         ]);
 
         $user = User::create([
-            'name' => $request->name,
-            'email' => $request->email,
-            'password' => Hash::make($request->password),
-            'role' => 'Viewer',
+            'name' => $validated['name'],
+            'email' => $validated['email'],
+            'password' => Hash::make($validated['password']),
+            // The users.role enum only accepts "admin" or "user".
+            'role' => 'user',
             'bio' => 'Aspiring Game Developer & Tokusatsu Fan.',
         ]);
 
         Auth::login($user);
+        $request->session()->regenerate();
 
-        return redirect('/')->with('success', 'Registrasi berhasil! Selamat datang di TokusatsuVerse.');
+        return redirect()->route('home')
+            ->with('success', 'Registrasi berhasil! Selamat datang di TokusatsuVerse.');
     }
 
-    // Proses Logout (Fix 419 Page Expired)
     public function logout(Request $request)
     {
         Auth::logout();
-
-        // Menghapus data session lama agar aman
         $request->session()->invalidate();
-
-        // Membuat ulang token CSRF baru supaya tidak Page Expired saat redirect
         $request->session()->regenerateToken();
 
-        return redirect('/')->with('success', 'Kamu telah keluar sistem.');
+        return redirect()->route('home')->with('success', 'Kamu telah keluar sistem.');
     }
 }

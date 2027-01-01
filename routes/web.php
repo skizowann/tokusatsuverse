@@ -5,7 +5,7 @@ use App\Models\Series;
 use App\Models\Franchise;
 use App\Models\Genre;
 use App\Models\Video;
-use Illuminate\Http\Request; 
+use Illuminate\Http\Request;
 use App\Http\Controllers\Admin\FranchiseController;
 use App\Http\Controllers\Admin\GenreController;
 use App\Http\Controllers\Admin\SeriesController;
@@ -13,70 +13,61 @@ use App\Http\Controllers\Admin\VideoController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ProfileController;
 
-/*
-|--------------------------------------------------------------------------
-| Web Routes - Tokusatsuverse
-|--------------------------------------------------------------------------
-*/
-
-// ==================== 1. SISI USER (PUBLIC) ====================
-
 Route::get('/', function (Request $request) {
-    $franchises = Franchise::all();
+    $franchises = Franchise::query()->orderBy('name')->get();
     $query = Series::with(['franchise', 'videos']);
 
-    if ($request->has('search') && $request->search != '') {
-        $query->where('title', 'like', '%' . $request->search . '%');
+    if ($request->filled('search')) {
+        $query->where('title', 'like', '%' . $request->input('search') . '%');
     }
 
-    if ($request->has('franchise') && $request->franchise != '') {
-        $query->where('franchise_id', $request->franchise);
+    if ($request->filled('franchise')) {
+        $query->where('franchise_id', $request->input('franchise'));
     }
 
     $series = $query->latest()->get();
+
     return view('welcome', compact('series', 'franchises'));
 })->name('home');
 
 Route::get('/watch/{id}/{video_id?}', function ($id, $video_id = null) {
     $series = Series::with(['franchise', 'videos'])->findOrFail($id);
-    $activeVideo = $video_id ? $series->videos->where('id', $video_id)->first() : $series->videos->first();
+    $activeVideo = $video_id
+        ? $series->videos->firstWhere('id', $video_id)
+        : $series->videos->first();
+
+    abort_if($video_id && !$activeVideo, 404);
+
     return view('show', compact('series', 'activeVideo'));
 })->name('watch.show');
 
-
-// ==================== 2. SISTEM LOGIN & REGISTRASI ====================
-
+// Authentication handled by the custom AuthController.
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
-    Route::post('/login', [AuthController::class, 'login']);
+    Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
     Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
-    Route::post('/register', [AuthController::class, 'register']);
+    Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:5,1');
 });
 
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'index'])->name('profile.index');
-    
-    // Pastikan form Blade Anda menggunakan @method('PUT')
     Route::put('/profile/update', [ProfileController::class, 'update'])->name('profile.update');
+    Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 });
-
-
-// ==================== 3. SISI ADMIN (CRUD PANEL) ====================
 
 Route::middleware(['auth', 'admin'])->prefix('admin')->group(function () {
     Route::get('/dashboard', function () {
-        return view('admin.dashboard', [
+        return view('Admin.dashboard', [
             'totalFranchise' => Franchise::count(),
-            'totalGenre'     => Genre::count(),
-            'totalSeries'    => Series::count(),
-            'totalVideo'     => Video::count(),
+            'totalGenre' => Genre::count(),
+            'totalSeries' => Series::count(),
+            'totalVideo' => Video::count(),
         ]);
     })->name('admin.dashboard');
 
+    // Keep the original resource route names used by the existing Blade views.
     Route::resource('franchises', FranchiseController::class);
     Route::resource('genres', GenreController::class);
     Route::resource('series', SeriesController::class);
     Route::resource('videos', VideoController::class);
 });
-
-Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
