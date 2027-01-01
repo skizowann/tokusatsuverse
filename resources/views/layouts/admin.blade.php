@@ -13,10 +13,10 @@
             <div class="mb-8 px-4"><h1 class="text-2xl font-black text-red-600 tracking-wider">TV_ADMIN</h1></div>
             <nav class="space-y-2">
                 <a href="{{ route('admin.dashboard') }}" class="block px-4 py-2.5 rounded-lg text-sm font-semibold transition {{ request()->routeIs('admin.dashboard') ? 'bg-red-600 text-white' : 'text-zinc-400 hover:bg-zinc-800 hover:text-white' }}">Dashboard</a>
-                <a href="{{ route('admin.franchises.index') }}" class="block px-4 py-2.5 rounded-lg text-sm font-semibold transition {{ request()->routeIs('admin.franchises.*') ? 'bg-red-600 text-white' : 'text-zinc-400 hover:bg-zinc-800 hover:text-white' }}">Kelola Franchise</a>
-                <a href="{{ route('admin.genres.index') }}" class="block px-4 py-2.5 rounded-lg text-sm font-semibold transition {{ request()->routeIs('admin.genres.*') ? 'bg-red-600 text-white' : 'text-zinc-400 hover:bg-zinc-800 hover:text-white' }}">Kelola Genre</a>
-                <a href="{{ route('admin.series.index') }}" class="block px-4 py-2.5 rounded-lg text-sm font-semibold transition {{ request()->routeIs('admin.series.*') ? 'bg-red-600 text-white' : 'text-zinc-400 hover:bg-zinc-800 hover:text-white' }}">Kelola Series</a>
-                <a href="{{ route('admin.videos.index') }}" class="block px-4 py-2.5 rounded-lg text-sm font-semibold transition {{ request()->routeIs('admin.videos.*') ? 'bg-red-600 text-white' : 'text-zinc-400 hover:bg-zinc-800 hover:text-white' }}">Kelola Video</a>
+                <a href="{{ route('franchises.index') }}" class="block px-4 py-2.5 rounded-lg text-sm font-semibold transition {{ request()->routeIs('franchises.*') ? 'bg-red-600 text-white' : 'text-zinc-400 hover:bg-zinc-800 hover:text-white' }}">Kelola Franchise</a>
+                <a href="{{ route('genres.index') }}" class="block px-4 py-2.5 rounded-lg text-sm font-semibold transition {{ request()->routeIs('genres.*') ? 'bg-red-600 text-white' : 'text-zinc-400 hover:bg-zinc-800 hover:text-white' }}">Kelola Genre</a>
+                <a href="{{ route('series.index') }}" class="block px-4 py-2.5 rounded-lg text-sm font-semibold transition {{ request()->routeIs('series.*') ? 'bg-red-600 text-white' : 'text-zinc-400 hover:bg-zinc-800 hover:text-white' }}">Kelola Series</a>
+                <a href="{{ route('videos.index') }}" class="block px-4 py-2.5 rounded-lg text-sm font-semibold transition {{ request()->routeIs('videos.*') ? 'bg-red-600 text-white' : 'text-zinc-400 hover:bg-zinc-800 hover:text-white' }}">Kelola Video</a>
             </nav>
         </div>
         <div class="pt-4 border-t border-zinc-800">
