@@ -7,30 +7,21 @@ use App\Models\Genre;
 use App\Models\Series;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Str;
-use Illuminate\Support\Facades\Storage;
 
 class DatabaseSeeder extends Seeder
 {
     /**
      * Seed sample catalog data for the Tokusatsuverse live demo.
-     *
-     * These are illustrative demo records, not a recovery of the old database.
      */
-    private function copyPosterToPublicStorage(string $filename): string
+    private function demoPosterPath(string $filename): string
     {
-        $source = public_path('images/posters/' . $filename);
-        $destination = 'posters/' . $filename;
+        $path = public_path('images/posters/' . $filename);
 
-        if (! is_file($source)) {
-            throw new \RuntimeException("Poster source file not found: {$source}");
+        if (! is_file($path)) {
+            throw new \\RuntimeException("Poster source file not found: {$path}");
         }
 
-        $contents = file_get_contents($source);
-        if ($contents === false || ! Storage::disk('public')->put($destination, $contents)) {
-            throw new \RuntimeException("Unable to copy poster to public storage: {$destination}");
-        }
-
-        return $destination;
+        return 'images/posters/' . $filename;
     }
 
     public function run(): void
@@ -142,7 +133,7 @@ class DatabaseSeeder extends Seeder
                 [
                     'title' => $item['title'],
                     'franchise_id' => $franchise->id,
-                    'poster' => $this->copyPosterToPublicStorage($item['poster_file']),
+                    'poster' => $this->demoPosterPath($item['poster_file']),
                     'release_year' => $item['release_year'],
                     'synopsis' => $item['synopsis'],
                 ]
