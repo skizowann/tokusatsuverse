@@ -22,12 +22,12 @@ class DatabaseSeeder extends Seeder
         $destination = 'posters/' . $filename;
 
         if (! is_file($source)) {
-            throw new \\RuntimeException("Poster source file not found: {$source}");
+            throw new \RuntimeException("Poster source file not found: {$source}");
         }
 
         $contents = file_get_contents($source);
         if ($contents === false || ! Storage::disk('public')->put($destination, $contents)) {
-            throw new \\RuntimeException("Unable to copy poster to public storage: {$destination}");
+            throw new \RuntimeException("Unable to copy poster to public storage: {$destination}");
         }
 
         return $destination;
