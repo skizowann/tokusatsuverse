@@ -18,7 +18,7 @@ class DatabaseSeeder extends Seeder
         $path = public_path('images/posters/' . $filename);
 
         if (! is_file($path)) {
-            throw new \\RuntimeException("Poster source file not found: {$path}");
+            throw new \RuntimeException("Poster source file not found: {$path}");
         }
 
         return 'images/posters/' . $filename;
