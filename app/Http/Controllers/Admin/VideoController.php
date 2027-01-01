@@ -7,7 +7,6 @@ use App\Models\Video;
 use App\Models\Series;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
-use Illuminate\Validation\Rule;
 
 class VideoController extends Controller
 {
@@ -34,7 +33,7 @@ class VideoController extends Controller
         $validated['slug'] = $this->makeUniqueSlug($validated['title']);
         Video::create($validated);
 
-        return redirect()->route('admin.videos.index')->with('success', 'Episode video berhasil ditambahkan!');
+        return redirect()->route('videos.index')->with('success', 'Episode video berhasil ditambahkan!');
     }
 
     public function edit(Video $video)
@@ -56,14 +55,14 @@ class VideoController extends Controller
         $validated['slug'] = $this->makeUniqueSlug($validated['title'], $video->id);
         $video->update($validated);
 
-        return redirect()->route('admin.videos.index')->with('success', 'Episode video berhasil diperbarui!');
+        return redirect()->route('videos.index')->with('success', 'Episode video berhasil diperbarui!');
     }
 
     public function destroy(Video $video)
     {
         $video->delete();
 
-        return redirect()->route('admin.videos.index')->with('success', 'Episode video berhasil dihapus!');
+        return redirect()->route('videos.index')->with('success', 'Episode video berhasil dihapus!');
     }
 
     private function makeUniqueSlug(string $title, ?int $ignoreId = null): string
