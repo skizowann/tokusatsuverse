@@ -9,40 +9,44 @@ class Series extends Model
 {
     use HasFactory;
 
-    // Menentukan nama tabel di database
     protected $table = 'series';
 
-    /**
-     * Properti Fillable (SUDAH FIXED: Mendaftarkan semua kolom agar bisa disimpan)
-     */
     protected $fillable = [
         'title',
         'slug',
         'franchise_id',
         'poster',
-        'release_year', // Kolom ini wajib masuk sini agar tidak diblokir Laravel!
+        'release_year',
         'synopsis',
     ];
 
     /**
-     * Relasi ke model Franchise (Satu Series memiliki Satu Franchise)
+     * Resolve bundled demo posters from public/images and uploaded posters
+     * from Laravel's public storage disk.
      */
+    public function getPosterUrlAttribute(): string
+    {
+        if (! $this->poster) {
+            return asset('images/poster-placeholder.png');
+        }
+
+        if (str_starts_with($this->poster, 'images/')) {
+            return asset($this->poster);
+        }
+
+        return asset('storage/' . $this->poster);
+    }
+
     public function franchise()
     {
         return $this->belongsTo(Franchise::class, 'franchise_id');
     }
 
-    /**
-     * Relasi ke model Genre (Satu Series bisa memiliki Banyak Genre)
-     */
     public function genres()
     {
         return $this->belongsToMany(Genre::class, 'genre_series', 'series_id', 'genre_id');
     }
 
-    /**
-     * Relasi ke model Video / Episode (Satu Series memiliki Banyak Video)
-     */
     public function videos()
     {
         return $this->hasMany(Video::class, 'series_id');
