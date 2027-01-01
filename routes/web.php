@@ -13,13 +13,12 @@ use App\Http\Controllers\Admin\VideoController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ProfileController;
 
-// Public pages
 Route::get('/', function (Request $request) {
     $franchises = Franchise::query()->orderBy('name')->get();
     $query = Series::with(['franchise', 'videos']);
 
     if ($request->filled('search')) {
-        $query->where('title', 'like', '%' . $request->string('search') . '%');
+        $query->where('title', 'like', '%' . $request->input('search') . '%');
     }
 
     if ($request->filled('franchise')) {
@@ -42,7 +41,7 @@ Route::get('/watch/{id}/{video_id?}', function ($id, $video_id = null) {
     return view('show', compact('series', 'activeVideo'));
 })->name('watch.show');
 
-// Authentication handled by the application's custom AuthController.
+// Authentication handled by the custom AuthController.
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
     Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
@@ -56,8 +55,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 });
 
-// Admin CRUD
-Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
+Route::middleware(['auth', 'admin'])->prefix('admin')->group(function () {
     Route::get('/dashboard', function () {
         return view('Admin.dashboard', [
             'totalFranchise' => Franchise::count(),
@@ -65,10 +63,11 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
             'totalSeries' => Series::count(),
             'totalVideo' => Video::count(),
         ]);
-    })->name('dashboard');
+    })->name('admin.dashboard');
 
-    Route::resource('franchises', FranchiseController::class)->names('franchises');
-    Route::resource('genres', GenreController::class)->names('genres');
-    Route::resource('series', SeriesController::class)->names('series');
-    Route::resource('videos', VideoController::class)->names('videos');
+    // Keep the original resource route names used by the existing Blade views.
+    Route::resource('franchises', FranchiseController::class);
+    Route::resource('genres', GenreController::class);
+    Route::resource('series', SeriesController::class);
+    Route::resource('videos', VideoController::class);
 });
