@@ -4,15 +4,11 @@
 <div class="p-6">
     <div class="flex justify-between items-center mb-6">
         <h1 class="text-3xl font-black text-white tracking-wide uppercase">Kelola Video / Episode</h1>
-        <a href="{{ route('videos.create') }}" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg text-sm font-bold shadow transition cursor-pointer">
-            + Tambah Episode
-        </a>
+        <a href="{{ route('admin.videos.create') }}" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg text-sm font-bold shadow transition cursor-pointer">+ Tambah Episode</a>
     </div>
 
     @if(session('success'))
-        <div class="bg-emerald-950/80 border border-emerald-500 text-emerald-400 px-4 py-3 rounded-lg mb-6 text-sm font-medium">
-            {{ session('success') }}
-        </div>
+        <div class="bg-emerald-950/80 border border-emerald-500 text-emerald-400 px-4 py-3 rounded-lg mb-6 text-sm font-medium">{{ session('success') }}</div>
     @endif
 
     <div class="bg-zinc-900 border border-zinc-800 rounded-xl overflow-hidden shadow-xl">
@@ -32,8 +28,8 @@
                         <td class="p-4">{{ $video->title }}</td>
                         <td class="p-4 text-zinc-500 truncate max-w-xs">{{ $video->video_url }}</td>
                         <td class="p-4 text-center space-x-2">
-                            <a href="{{ route('videos.edit', $video->id) }}" class="text-amber-500 hover:underline font-semibold">EDIT</a>
-                            <form action="{{ route('videos.destroy', $video->id) }}" method="POST" class="inline" onsubmit="return confirm('Hapus episode ini?')">
+                            <a href="{{ route('admin.videos.edit', $video->id) }}" class="text-amber-500 hover:underline font-semibold">EDIT</a>
+                            <form action="{{ route('admin.videos.destroy', $video->id) }}" method="POST" class="inline" onsubmit="return confirm('Hapus episode ini?')">
                                 @csrf
                                 @method('DELETE')
                                 <button type="submit" class="text-red-500 hover:underline font-semibold bg-transparent border-none p-0 cursor-pointer">HAPUS</button>
@@ -41,11 +37,7 @@
                         </td>
                     </tr>
                 @empty
-                    <tr>
-                        <td colspan="4" class="p-8 text-center text-zinc-500 italic bg-zinc-900/40">
-                            Belum ada episode video yang diupload. Silakan tambah baru!
-                        </td>
-                    </tr>
+                    <tr><td colspan="4" class="p-8 text-center text-zinc-500 italic bg-zinc-900/40">Belum ada episode video yang diupload. Silakan tambah baru!</td></tr>
                 @endforelse
             </tbody>
         </table>
