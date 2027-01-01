@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Franchise;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class FranchiseController extends Controller
@@ -60,7 +61,19 @@ class FranchiseController extends Controller
 
     public function destroy($id)
     {
-        Franchise::findOrFail($id)->delete();
+        $franchise = Franchise::with('series')->findOrFail($id);
+
+        foreach ($franchise->series as $series) {
+            if ($series->poster) {
+                Storage::disk('public')->delete($series->poster);
+            }
+
+            // The videos table has no database cascade in fresh installations.
+            $series->videos()->delete();
+            $series->delete();
+        }
+
+        $franchise->delete();
 
         return redirect()->route('franchises.index')->with('success', 'Franchise berhasil dihapus!');
     }
