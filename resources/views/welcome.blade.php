@@ -34,11 +34,11 @@
     <div class="carousel-container relative w-full h-[350px] sm:h-[500px] bg-black overflow-hidden border-b border-zinc-800">
         @forelse($series->take(5) as $index => $hero)
             <div class="carousel-item h-full w-full {{ $index == 0 ? 'active' : '' }} relative">
-                <img src="{{ asset('storage/' . $hero->poster) }}" class="absolute inset-0 w-full h-full object-cover blur-xl opacity-30">
+                <img src="{{ $hero->poster_url }}" class="absolute inset-0 w-full h-full object-cover blur-xl opacity-30">
                 
                 <div class="relative max-w-7xl mx-auto h-full px-6 flex items-center gap-8 z-10">
                     <div class="hidden md:block w-64 h-80 shrink-0 shadow-2xl rounded-lg overflow-hidden border border-zinc-700">
-                        <img src="{{ asset('storage/' . $hero->poster) }}" class="w-full h-full object-cover">
+                        <img src="{{ $hero->poster_url }}" class="w-full h-full object-cover">
                     </div>
                     
                     <div class="flex flex-col space-y-4">
@@ -111,7 +111,7 @@
                     </div>
 
                     <div class="aspect-[3/4] overflow-hidden relative">
-                        <img src="{{ asset('storage/' . $item->poster) }}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
+                        <img src="{{ $item->poster_url }}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
                         <div class="absolute inset-0 bg-gradient-to-t from-zinc-950 via-transparent opacity-80"></div>
                     </div>
 
