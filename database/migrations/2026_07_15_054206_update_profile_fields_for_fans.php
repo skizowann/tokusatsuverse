@@ -4,58 +4,37 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-class UpdateProfileFieldsForFans extends Migration
+return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     *
-     * @return void
-     */
-    public function up()
+    public function up(): void
     {
         Schema::table('users', function (Blueprint $table) {
-            // Hapus NPM hanya jika kolom tersebut ada
-            if (Schema::hasColumn('users', 'npm')) {
-                $table->dropColumn('npm');
-            }
-            
-            // Tambahkan kolom avatar HANYA JIKA belum ada di database
-            if (!Schema::hasColumn('users', 'avatar')) {
-                $table->string('avatar')->nullable()->after('email');
-            }
-
-            // Tambahkan favorite_rider HANYA JIKA belum ada
             if (!Schema::hasColumn('users', 'favorite_rider')) {
-                $table->string('favorite_rider')->default('Kamen Rider Ichigo')->after('bio');
+                $table->string('favorite_rider')->nullable();
             }
 
-            // Tambahkan watched_count HANYA JIKA belum ada
             if (!Schema::hasColumn('users', 'watched_count')) {
-                $table->integer('watched_count')->default(0)->after('favorite_rider');
+                $table->unsignedInteger('watched_count')->default(0);
             }
         });
     }
 
-    /**
-     * Reverse the migrations.
-     *
-     * @return void
-     */
-    public function down()
+    public function down(): void
     {
-        Schema::table('users', function (Blueprint $table) {
-            if (!Schema::hasColumn('users', 'npm')) {
-                $table->string('npm')->nullable();
-            }
-            
-            $columnsToDrop = [];
-            if (Schema::hasColumn('users', 'avatar')) $columnsToDrop[] = 'avatar';
-            if (Schema::hasColumn('users', 'favorite_rider')) $columnsToDrop[] = 'favorite_rider';
-            if (Schema::hasColumn('users', 'watched_count')) $columnsToDrop[] = 'watched_count';
-            
-            if (count($columnsToDrop) > 0) {
-                $table->dropColumn($columnsToDrop);
-            }
-        });
+        $columns = [];
+
+        if (Schema::hasColumn('users', 'favorite_rider')) {
+            $columns[] = 'favorite_rider';
+        }
+
+        if (Schema::hasColumn('users', 'watched_count')) {
+            $columns[] = 'watched_count';
+        }
+
+        if ($columns) {
+            Schema::table('users', function (Blueprint $table) use ($columns) {
+                $table->dropColumn($columns);
+            });
+        }
     }
-}
+};
