@@ -6,25 +6,20 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
         Schema::create('videos', function (Blueprint $table) {
             $table->id();
-            // Menghubungkan ke tabel series. Jika series dihapus, video ikut terhapus (cascade)
-            $table->foreignId('series_id')->constrained('series')->onDelete('cascade');
+            // This migration runs before the series table migration.
+            // Keep the indexed key here and enforce the relationship in application logic.
+            $table->unsignedBigInteger('series_id')->index();
             $table->string('title');
             $table->string('slug')->unique();
-            $table->text('video_url'); // Pakai text biar muat link embed yang panjang
+            $table->text('video_url');
             $table->timestamps();
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
         Schema::dropIfExists('videos');
