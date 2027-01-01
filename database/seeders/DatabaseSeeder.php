@@ -7,6 +7,7 @@ use App\Models\Genre;
 use App\Models\Series;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Storage;
 
 class DatabaseSeeder extends Seeder
 {
