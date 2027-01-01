@@ -21,8 +21,13 @@ class DatabaseSeeder extends Seeder
         $source = public_path('images/posters/' . $filename);
         $destination = 'posters/' . $filename;
 
-        if (is_file($source)) {
-            Storage::disk('public')->put($destination, file_get_contents($source));
+        if (! is_file($source)) {
+            throw new \\RuntimeException("Poster source file not found: {$source}");
+        }
+
+        $contents = file_get_contents($source);
+        if ($contents === false || ! Storage::disk('public')->put($destination, $contents)) {
+            throw new \\RuntimeException("Unable to copy poster to public storage: {$destination}");
         }
 
         return $destination;
@@ -51,6 +56,7 @@ class DatabaseSeeder extends Seeder
             'Drama',
             'Superhero',
             'Kaiju',
+            'Fantasy',
         ];
 
         $genreModels = [];
