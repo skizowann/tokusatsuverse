@@ -105,6 +105,9 @@ class SeriesController extends Controller
             Storage::disk('public')->delete($series->poster);
         }
 
+        // The videos table is created before series; cascade is handled here.
+        $series->videos()->delete();
+        $series->genres()->detach();
         $series->delete();
 
         return redirect()->route('series.index')->with('success', 'Series berhasil dihapus!');
